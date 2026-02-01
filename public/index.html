@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Predicción de Tráfico con IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+  </head>
+  <body>
+    <a class="skipLink" href="#main">Saltar al contenido</a>
+    <div id="shell" class="shell">
+      <aside id="sidebar" class="sidebar" aria-label="Menú">
+        <div class="sidebarHeader">
+          <div class="muted" data-i18n="navForms">Formularios</div>
+          <button id="btnSidebarCollapse" class="iconBtn" title="Colapsar">
+            <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="navSectionTitle" data-i18n="navShortcuts">Atajos</div>
+        <div class="navItem" data-nav="dashboard" role="button" tabindex="0" aria-label="Panel general">
+          <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 13h8V3H3v10z" />
+            <path d="M13 21h8V11h-8v10z" />
+            <path d="M13 3h8v6h-8V3z" />
+            <path d="M3 17h8v4H3v-4z" />
+          </svg>
+          <div class="navText" data-i18n="navDashboard">Panel general</div>
+        </div>
+
+        <div class="navItem" data-nav="predict" role="button" tabindex="0">
+          <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18" />
+            <path d="M12 3v18" />
+          </svg>
+          <div class="navText" data-i18n="navPredict">Planificador de rutas</div>
+        </div>
+
+        <div class="navItem" data-nav="chat" role="button" tabindex="0">
+          <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+          </svg>
+          <div class="navText" data-i18n="navChat">Chat</div>
+        </div>
+
+        <div class="navItem" data-nav="map" role="button" tabindex="0">
+          <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 21s7-4.35 7-11a7 7 0 0 0-14 0c0 6.65 7 11 7 11z" />
+            <circle cx="12" cy="10" r="2" />
+          </svg>
+          <div class="navText" data-i18n="navMap">Mapa</div>
+        </div>
+
+        <div class="navItem" data-nav="support" role="button" tabindex="0">
+          <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16v10H7l-3 3V4z" />
+            <path d="M8 18h10" />
+          </svg>
+          <div class="navText" data-i18n="navSupport">Soporte y contacto</div>
+        </div>
+
+        <div class="navSectionTitle" data-i18n="navContext">Submenús</div>
+        <div class="subNav" aria-label="Submenús contextuales">
+          <div class="navItem" data-nav="predict" role="button" tabindex="0">
+            <div class="navText" data-i18n="subForm">Formulario</div>
+          </div>
+          <div class="navItem" data-nav="chat" role="button" tabindex="0">
+            <div class="navText" data-i18n="subChat">Asistente conversacional</div>
+          </div>
+          <div class="navItem" data-nav="map" role="button" tabindex="0">
+            <div class="navText" data-i18n="subMap">Ver mapa</div>
+          </div>
+        </div>
+      </aside>
+
+      <header class="header">
+        <button id="btnMenu" class="iconBtn" title="Menú">
+          <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16" />
+            <path d="M4 12h16" />
+            <path d="M4 18h16" />
+          </svg>
+        </button>
+
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="brandTitle">
+            <strong data-i18n="systemName">IHC Tráfico</strong>
+            <span data-i18n="systemTagline">Predicción de viajes con tráfico</span>
+          </div>
+        </div>
+
+        <div class="headerLeft">
+          <div class="search" role="search">
+            <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.3-4.3" />
+            </svg>
+            <input id="globalSearch" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar en el menú…" />
+          </div>
+        </div>
+
+        <div class="headerRight">
+          <span id="formPill" class="pill" data-i18n="currentFormLabel">Formulario: Predicción</span>
+          <select id="themeSelect" class="select" aria-label="Tema">
+            <option value="light" data-i18n="themeLight">Claro</option>
+            <option value="dark" data-i18n="themeDark">Oscuro</option>
+          </select>
+          <select id="langSelect" class="select" aria-label="Idioma">
+            <option value="es">ES</option>
+            <option value="en">EN</option>
+          </select>
+        </div>
+      </header>
+
+      <main id="main" class="content" role="main">
+        <div class="contentGrid" aria-label="Contenido principal">
+          <div>
+            <section class="card" id="section-dashboard" aria-label="Panel general">
+              <div class="cardHeader">
+                <h2><span data-i18n="welcomeTitle">Bienvenido/a</span>, <span id="welcomeName">Usuario</span></h2>
+                <button id="btnSetName" class="iconBtn" title="Cambiar nombre" aria-label="Cambiar nombre">
+                  <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                </button>
+              </div>
+              <div class="cardBody">
+                <div class="muted" data-i18n="welcomeSub">Escribe tu ruta y mira sugerencias por hora de salida.</div>
+                <div class="kpiRow" style="margin-top:10px;">
+                  <div class="kpi">
+                    <strong data-i18n="newsTitle">Novedades</strong>
+                    <span data-i18n="news1">Chat: describe tu viaje en lenguaje natural.</span>
+                    <span data-i18n="news2">Soporte Google/Azure (según PROVIDER).</span>
+                  </div>
+                  <div class="kpi">
+                    <strong data-i18n="helpTitle">Ayuda contextual</strong>
+                    <span id="helpBox"></span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" id="section-predict" style="margin-top:12px;" aria-label="Planificador de rutas">
+              <div class="cardHeader">
+                <h2 data-i18n="navPredict">Predicción</h2>
+                <span class="muted">/api/predict-trip</span>
+              </div>
+              <div class="cardBody">
+                <div class="muted">Tip: escribe direcciones o lugares (ej. "Quito", "Guayaquil").</div>
+
+                <div class="form">
+                  <label for="from">Origen</label>
+                  <input id="from" placeholder="Ej: ULEAM, Manta" />
+
+                  <label for="to">Destino</label>
+                  <input id="to" placeholder="Ej: Portoviejo" />
+
+                  <label for="departAt">Salida (opcional)</label>
+                  <input id="departAt" placeholder="ISO o vacío" />
+                  <div class="muted">
+                    Si lo dejas vacío, usa la hora actual. Si pones ISO: 2026-01-19T15:30:00Z
+                  </div>
+
+                  <div class="actionsRow">
+                    <button id="btn" class="btnPrimary">Predecir</button>
+                  </div>
+                </div>
+
+                <div id="error" class="error" hidden></div>
+
+                <div id="summary" class="muted" style="margin-top:12px;"></div>
+                <div id="results" class="tableWrap"></div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Segunda columna: Mapa -->
+          <div>
+            <section class="card" id="section-map" aria-label="Mapa y tráfico">
+              <div class="cardHeader">
+                <h2 data-i18n="navMap">Mapa</h2>
+                <span class="muted">Leaflet / OSM</span>
+              </div>
+              <div class="cardBody">
+                <div class="mapWrap">
+                  <div id="map"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Chat ocupa todo el ancho -->
+          <div>
+            <section class="card full-width" id="section-chat" style="margin-top:12px;" aria-label="Chat">
+              <div class="cardHeader">
+                <h2 data-i18n="navChat">Chat</h2>
+                <span class="muted">/api/chat</span>
+              </div>
+              <div class="cardBody">
+                <div class="muted">
+                  Escribe como quieras. Ejemplo: “Estoy en Montecristi y quiero ir a ULEAM mañana a las 14:00”.
+                  <br />
+                  Si quieres cero fallos: “Origen: ...; Destino: ...; 20/01/2026 14:00”.
+                </div>
+                <div id="chatLog" class="chatLog" style="margin-top:8px;"></div>
+                <div class="chatRow">
+                  <input id="chatInput" placeholder="Escribe tu mensaje..." />
+                  <button id="chatSend" class="btnPrimary">Enviar</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Soporte ocupa todo el ancho -->
+          <div>
+            <section class="card full-width" id="section-support" style="margin-top:12px;" aria-label="Soporte y contacto">
+              <div class="cardHeader">
+                <h2 data-i18n="navSupport">Soporte y contacto</h2>
+                <span class="muted" data-i18n="supportHint">Ayuda y canales</span>
+              </div>
+              <div class="cardBody">
+                <div class="kpiRow">
+                  <div class="kpi">
+                    <strong data-i18n="supportTitle">Mesa de ayuda</strong>
+                    <span class="muted">Email: soporte@tu-dominio.com</span>
+                    <span class="muted">Horario: Lun–Vie 08:00–17:00</span>
+                  </div>
+                  <div class="kpi">
+                    <strong data-i18n="supportTipsTitle">Consejos rápidos</strong>
+                    <span class="muted" data-i18n="supportTip1">Usa lugares conocidos o coordenadas si falla el geocoding.</span>
+                    <span class="muted" data-i18n="supportTip2">Si el mapa se ve vacío, prueba acercar/alejar o recargar.</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Sección de accesibilidad en toda la fila -->
+          <div>
+            <section class="card a11y-main-section" id="section-accessibility" style="margin-top:12px;" aria-label="Accesibilidad">
+              <div class="cardHeader">
+                <h2 data-i18n="a11yFloatingLabel">Accesibilidad</h2>
+                <span class="muted" data-i18n="a11yHint">Usabilidad y carga cognitiva</span>
+              </div>
+              <div class="cardBody">
+                <div class="muted" data-i18n="a11yText">
+                  Navega con teclado (Tab/Shift+Tab). Los controles muestran foco visible. Usa el menú para saltar entre secciones.
+                </div>
+                <div class="muted" style="margin-top:8px;" data-i18n="a11yText2">
+                  Recomendación: mantén una sola tarea a la vez (Primero origen/destino, luego hora), para reducir errores.
+                </div>
+
+                <!-- Grid de 3 Columnas de Accesibilidad -->
+                <div class="a11y-columns-grid" style="margin-top:24px;">
+                  <!-- Columna Auditiva -->
+                  <div class="a11y-column">
+                    <h3 class="a11y-column-title">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 5v14M8 8v8M14 8v8M17 11v2"/>
+                      </svg>
+                      <span data-i18n="a11yAuditoryTitle">Auditiva</span>
+                    </h3>
+                  <!-- Control de Alertas Visuales -->
+                  <div class="a11y-control-group">
+                    <label class="a11y-toggle">
+                      <input type="checkbox" id="visualAlertsToggle" checked>
+                      <span data-i18n="a11yVisualAlerts">Alertas visuales en lugar de sonidos</span>
+                    </label>
+                    <span class="muted" data-i18n="a11yVisualAlertsDesc">Las notificaciones mostrarán alertas visuales en pantalla</span>
+                  </div>
+
+                  <!-- Video con Subtítulos -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yVideoDemo">Demostración de video con subtítulos</h4>
+                    <div class="video-container">
+                      <video id="demoVideo" class="demo-video" controls>
+                        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                        <track kind="subtitles" src="/subtitles-es.vtt" srclang="es" label="Español" default>
+                        <track kind="subtitles" src="/subtitles-en.vtt" srclang="en" label="English">
+                      </video>
+                      <div class="video-controls">
+                        <button id="videoPlayPause" class="btnSecondary" data-i18n="a11yVideoPlay">Reproducir</button>
+                        <button id="videoStop" class="btnSecondary" data-i18n="a11yVideoStop">Detener</button>
+                        <button id="toggleSubtitles" class="btnSecondary" data-i18n="a11yVideoSubtitles">Subtítulos On/Off</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Transcripción de Audio -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yTranscription">Transcripción de audio en tiempo real</h4>
+                    <div class="audio-transcription">
+                      <button id="startTranscription" class="btnPrimary" data-i18n="a11yStartListening">
+                        🎤 Iniciar escucha
+                      </button>
+                      <button id="stopTranscription" class="btnSecondary" disabled data-i18n="a11yStopListening">
+                        ⏹ Detener
+                      </button>
+                      <div id="transcriptionOutput" class="transcription-box" data-i18n="a11yTranscriptionPlaceholder">
+                        La transcripción aparecerá aquí...
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Avatar de Lengua de Señas -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11ySignLanguage">Intérprete de lengua de señas</h4>
+                    <div class="sign-language-container">
+                      <div id="signLanguageAvatar" class="sign-avatar">
+                        <div class="avatar-figure">👤</div>
+                        <div id="signLanguageText" class="sign-text" data-i18n="a11yAvatarReady">
+                          Avatar listo para interpretar
+                        </div>
+                      </div>
+                      <div class="sign-controls">
+                        <button id="interpretWelcome" class="btnSecondary" data-i18n="a11yInterpretWelcome">
+                          Interpretar "Bienvenido"
+                        </button>
+                        <button id="interpretRoute" class="btnSecondary" data-i18n="a11yInterpretRoute">
+                          Interpretar "Planificar ruta"
+                        </button>
+                        <button id="interpretHelp" class="btnSecondary" data-i18n="a11yInterpretHelp">
+                          Interpretar "Ayuda"
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Control de Audio Global -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yAudioControl">Control de audio global</h4>
+                    <div class="audio-master-control">
+                      <button id="pauseAllAudio" class="btnPrimary" data-i18n="a11yPauseAll">
+                        ⏸ Pausar todo el audio
+                      </button>
+                      <button id="stopAllAudio" class="btnSecondary" data-i18n="a11yStopAll">
+                        ⏹ Detener todo el audio
+                      </button>
+                      <div class="muted" style="margin-top:8px;" data-i18n="a11yAudioStatus">
+                        Estado: Sin audio activo
+                      </div>
+                    </div>
+                  </div>
+                  </div>
+
+                  <!-- Columna Visual -->
+                  <div class="a11y-column">
+                    <h3 class="a11y-column-title">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                      <span data-i18n="a11yVisualTitle">Visual</span>
+                    </h3>
+                  <!-- Alto Contraste y Tema -->
+                  <div class="a11y-control-group">
+                    <h4 data-i18n="a11yThemeControl">Tema y contraste</h4>
+                    <div class="control-row">
+                      <label class="a11y-toggle">
+                        <input type="checkbox" id="highContrastToggle">
+                        <span data-i18n="a11yHighContrast">Alto contraste</span>
+                      </label>
+                      <span class="muted" data-i18n="a11yHighContrastDesc">Mejora la legibilidad con colores de alto contraste</span>
+                    </div>
+                  </div>
+
+                  <!-- Tamaño de Texto -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yTextSize">Tamaño del texto</h4>
+                    <div class="size-controls">
+                      <button id="decreaseTextSize" class="btnSecondary" data-i18n="a11yDecrease">- Reducir</button>
+                      <span id="currentTextSize" class="size-indicator">100%</span>
+                      <button id="increaseTextSize" class="btnSecondary" data-i18n="a11yIncrease">+ Aumentar</button>
+                      <button id="resetTextSize" class="btnSecondary" data-i18n="a11yReset">↻ Restablecer</button>
+                    </div>
+                  </div>
+
+                  <!-- Tipo de Fuente -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yFontType">Tipo de fuente</h4>
+                    <div class="font-controls">
+                      <button class="font-btn" data-font="default" data-i18n="a11yFontDefault">Predeterminada</button>
+                      <button class="font-btn" data-font="arial">Arial</button>
+                      <button class="font-btn" data-font="verdana">Verdana</button>
+                      <button class="font-btn" data-font="comic">Comic Sans</button>
+                      <button class="font-btn" data-font="opendyslexic">OpenDyslexic</button>
+                    </div>
+                    <div class="font-preview" id="fontPreview">
+                      Texto de ejemplo para previsualizar la fuente seleccionada.
+                    </div>
+                  </div>
+
+                  <!-- Color Personalizado -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yCustomColors">Colores personalizados</h4>
+                    <div class="color-controls">
+                      <div class="color-picker-group">
+                        <label data-i18n="a11yTextColor">Color de texto:</label>
+                        <input type="color" id="textColorPicker" value="#1f2937">
+                      </div>
+                      <div class="color-picker-group">
+                        <label data-i18n="a11yBgColor">Color de fondo:</label>
+                        <input type="color" id="bgColorPicker" value="#f8fafc">
+                      </div>
+                      <button id="resetColors" class="btnSecondary" data-i18n="a11yResetColors">Restablecer colores</button>
+                    </div>
+                  </div>
+
+                  <!-- Narrador (Texto a Voz) -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yNarrator">Narrador integrado (Texto a voz)</h4>
+                    <div class="narrator-controls">
+                      <label class="a11y-toggle">
+                        <input type="checkbox" id="narratorEnabled">
+                        <span data-i18n="a11yEnableNarrator">Activar narrador automático</span>
+                      </label>
+                      <span class="muted" data-i18n="a11yNarratorDesc">Lee automáticamente el texto al pasar el cursor</span>
+                      
+                      <div style="margin-top:12px;">
+                        <label data-i18n="a11yNarratorSpeed">Velocidad:</label>
+                        <input type="range" id="narratorSpeed" min="0.5" max="2" step="0.1" value="1">
+                        <span id="speedValue">1.0x</span>
+                      </div>
+                      
+                      <div style="margin-top:12px;">
+                        <label data-i18n="a11yNarratorVoice">Voz:</label>
+                        <select id="narratorVoice" class="voice-select"></select>
+                      </div>
+
+                      <div style="margin-top:12px;">
+                        <textarea id="narratorTestText" placeholder="Escribe aquí para probar el narrador..." rows="3"></textarea>
+                        <button id="narratorTest" class="btnPrimary" data-i18n="a11yReadText">🔊 Leer texto</button>
+                        <button id="narratorStop" class="btnSecondary" data-i18n="a11yStopReading">⏹ Detener lectura</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Resaltado de Enlaces -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yLinkHighlight">Resaltado de enlaces y foco</h4>
+                    <div class="control-row">
+                      <label class="a11y-toggle">
+                        <input type="checkbox" id="enhancedFocusToggle" checked>
+                        <span data-i18n="a11yEnhancedFocus">Foco visible mejorado</span>
+                      </label>
+                      <label class="a11y-toggle">
+                        <input type="checkbox" id="underlineLinksToggle">
+                        <span data-i18n="a11yUnderlineLinks">Subrayar todos los enlaces</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Espaciado -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11ySpacing">Espaciado de texto</h4>
+                    <div class="spacing-controls">
+                      <div>
+                        <label data-i18n="a11yLetterSpacing">Espacio entre letras:</label>
+                        <input type="range" id="letterSpacing" min="0" max="5" step="0.5" value="0">
+                        <span id="letterSpacingValue">0px</span>
+                      </div>
+                      <div style="margin-top:8px;">
+                        <label data-i18n="a11yLineHeight">Altura de línea:</label>
+                        <input type="range" id="lineHeight" min="1" max="2.5" step="0.1" value="1.5">
+                        <span id="lineHeightValue">1.5</span>
+                      </div>
+                      <button id="resetSpacing" class="btnSecondary" style="margin-top:8px;" data-i18n="a11yResetSpacing">Restablecer espaciado</button>
+                    </div>
+                  </div>
+                  </div>
+
+                  <!-- Columna Motriz -->
+                  <div class="a11y-column">
+                    <h3 class="a11y-column-title">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                      </svg>
+                      <span data-i18n="a11yMotorTitle">Motriz</span>
+                    </h3>
+                  <!-- Navegación por Teclado -->
+                  <div class="a11y-control-group">
+                    <h4 data-i18n="a11yKeyboardNav">Navegación por teclado</h4>
+                    <div class="keyboard-help">
+                      <div class="keyboard-shortcut">
+                        <kbd>Tab</kbd> <span data-i18n="a11yTabDesc">Navegar entre elementos</span>
+                      </div>
+                      <div class="keyboard-shortcut">
+                        <kbd>Shift</kbd> + <kbd>Tab</kbd> <span data-i18n="a11yShiftTabDesc">Navegar atrás</span>
+                      </div>
+                      <div class="keyboard-shortcut">
+                        <kbd>Enter</kbd> <span data-i18n="a11yEnterDesc">Activar elemento</span>
+                      </div>
+                      <div class="keyboard-shortcut">
+                        <kbd>Esc</kbd> <span data-i18n="a11yEscDesc">Cerrar/Cancelar</span>
+                      </div>
+                      <div class="keyboard-shortcut">
+                        <kbd>Espacio</kbd> <span data-i18n="a11ySpaceDesc">Activar botón/checkbox</span>
+                      </div>
+                    </div>
+                    <label class="a11y-toggle">
+                      <input type="checkbox" id="keyboardNavigationHelper" checked>
+                      <span data-i18n="a11yShowKeyboardHints">Mostrar ayuda de navegación</span>
+                    </label>
+                  </div>
+
+                  <!-- Botones Grandes -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yLargeButtons">Botones grandes</h4>
+                    <div class="control-row">
+                      <label class="a11y-toggle">
+                        <input type="checkbox" id="largeButtonsToggle">
+                        <span data-i18n="a11yEnableLargeButtons">Activar botones grandes</span>
+                      </label>
+                      <span class="muted" data-i18n="a11yLargeButtonsDesc">Aumenta el tamaño de todos los botones para facilitar el clic</span>
+                    </div>
+                    <div style="margin-top:12px;">
+                      <label data-i18n="a11yButtonSize">Tamaño de botones:</label>
+                      <input type="range" id="buttonSizeSlider" min="100" max="200" step="10" value="100">
+                      <span id="buttonSizeValue">100%</span>
+                    </div>
+                  </div>
+
+                  <!-- Atajos de Teclado -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yKeyboardShortcuts">Atajos de teclado personalizados</h4>
+                    <div class="shortcuts-list">
+                      <div class="shortcut-item">
+                        <span data-i18n="a11yShortcutDashboard">Ir al panel:</span>
+                        <kbd>Alt</kbd> + <kbd>1</kbd>
+                      </div>
+                      <div class="shortcut-item">
+                        <span data-i18n="a11yShortcutPredict">Planificador de rutas:</span>
+                        <kbd>Alt</kbd> + <kbd>2</kbd>
+                      </div>
+                      <div class="shortcut-item">
+                        <span data-i18n="a11yShortcutChat">Chat:</span>
+                        <kbd>Alt</kbd> + <kbd>3</kbd>
+                      </div>
+                      <div class="shortcut-item">
+                        <span data-i18n="a11yShortcutMap">Mapa:</span>
+                        <kbd>Alt</kbd> + <kbd>4</kbd>
+                      </div>
+                      <div class="shortcut-item">
+                        <span data-i18n="a11yShortcutAccessibility">Accesibilidad:</span>
+                        <kbd>Alt</kbd> + <kbd>A</kbd>
+                      </div>
+                      <div class="shortcut-item">
+                        <span data-i18n="a11yShortcutHelp">Mostrar ayuda:</span>
+                        <kbd>Alt</kbd> + <kbd>H</kbd>
+                      </div>
+                    </div>
+                    <label class="a11y-toggle" style="margin-top:12px;">
+                      <input type="checkbox" id="keyboardShortcutsEnabled" checked>
+                      <span data-i18n="a11yEnableShortcuts">Activar atajos de teclado</span>
+                    </label>
+                  </div>
+
+                  <!-- Control por Voz -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yVoiceControl">Control por voz / Dictado</h4>
+                    <div class="voice-control">
+                      <label class="a11y-toggle">
+                        <input type="checkbox" id="voiceControlEnabled">
+                        <span data-i18n="a11yEnableVoiceControl">Activar control por voz</span>
+                      </label>
+                      <span class="muted" data-i18n="a11yVoiceControlDesc">Di comandos para navegar por la aplicación</span>
+                      
+                      <div style="margin-top:12px;">
+                        <strong data-i18n="a11yVoiceCommands">Comandos disponibles:</strong>
+                        <ul class="voice-commands-list">
+                          <li>"ir al panel" / "go to dashboard"</li>
+                          <li>"abrir planificador" / "open planner"</li>
+                          <li>"abrir chat" / "open chat"</li>
+                          <li>"mostrar mapa" / "show map"</li>
+                          <li>"ir a accesibilidad" / "go to accessibility"</li>
+                          <li>"aumentar texto" / "increase text"</li>
+                          <li>"reducir texto" / "decrease text"</li>
+                        </ul>
+                      </div>
+
+                      <div id="voiceControlStatus" class="voice-status">
+                        <span data-i18n="a11yVoiceStatusOff">Control por voz: Desactivado</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Bloqueo de Desplazamiento -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yAutoScrollBlock">Control de desplazamiento automático</h4>
+                    <div class="control-row">
+                      <label class="a11y-toggle">
+                        <input type="checkbox" id="blockAutoScrollToggle">
+                        <span data-i18n="a11yBlockAutoScroll">Bloquear desplazamiento automático</span>
+                      </label>
+                      <label class="a11y-toggle">
+                        <input type="checkbox" id="blockAutoPlayToggle">
+                        <span data-i18n="a11yBlockAutoPlay">Bloquear reproducción automática</span>
+                      </label>
+                      <label class="a11y-toggle">
+                        <input type="checkbox" id="reduceMotionToggle">
+                        <span data-i18n="a11yReduceMotion">Reducir animaciones</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Zona de Clic Extendida -->
+                  <div class="a11y-section">
+                    <h4 data-i18n="a11yClickArea">Zona de clic extendida</h4>
+                    <label class="a11y-toggle">
+                      <input type="checkbox" id="extendedClickAreaToggle">
+                      <span data-i18n="a11yEnableExtendedClick">Activar zonas de clic más grandes</span>
+                    </label>
+                    <span class="muted" data-i18n="a11yExtendedClickDesc">Facilita hacer clic en elementos pequeños</span>
+                  </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <footer class="footer" aria-label="Pie de página">
+          <div>
+            <h3 data-i18n="footerInstitutionTitle">Información institucional</h3>
+            <div class="muted" data-i18n="footerInstitutionText">Sistema de predicción de viajes con tráfico.</div>
+          </div>
+          <div>
+            <h3 data-i18n="footerSupportTitle">Soporte / contacto</h3>
+            <div class="muted">Mesa de ayuda: soporte@tu-dominio.com</div>
+            <div class="muted">Horario: Lun–Vie 08:00–17:00</div>
+          </div>
+          <div>
+            <h3 data-i18n="footerPolicyTitle">Política de usos</h3>
+            <a href="#" data-i18n="footerTerms">Términos</a><br />
+            <a href="#" data-i18n="footerPrivacy">Privacidad</a>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+
+    <!-- Modal de Accesibilidad -->
+    <div id="a11yModal" class="a11y-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="a11yModalTitle">
+      <div class="a11y-modal-overlay"></div>
+      <div class="a11y-modal-content">
+        <div class="a11y-modal-header">
+          <h2 id="a11yModalTitle" data-i18n="a11yFloatingLabel">Accesibilidad</h2>
+          <button id="a11yModalClose" class="a11y-modal-close" aria-label="Cerrar panel de accesibilidad" title="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="a11y-modal-body">
+          <div class="muted" data-i18n="a11yText">
+            Navega con teclado (Tab/Shift+Tab). Los controles muestran foco visible. Usa el menú para saltar entre secciones.
+          </div>
+          <div class="muted" style="margin-top:8px;" data-i18n="a11yText2">
+            Recomendación: mantén una sola tarea a la vez (Primero origen/destino, luego hora), para reducir errores.
+          </div>
+
+          <!-- Accesibilidad Auditiva -->
+          <div style="margin-top:20px;">
+            <h3 style="font-size:16px;margin-bottom:12px;" data-i18n="a11yAuditoryTitle">Accesibilidad Auditiva</h3>
+            
+            <!-- Control de Alertas Visuales -->
+            <div class="a11y-control-group">
+              <label class="a11y-toggle">
+                <input type="checkbox" id="visualAlertsToggle" checked>
+                <span data-i18n="a11yVisualAlerts">Alertas visuales en lugar de sonidos</span>
+              </label>
+              <span class="muted" data-i18n="a11yVisualAlertsDesc">Las notificaciones mostrarán alertas visuales en pantalla</span>
+            </div>
+
+            <!-- Video con Subtítulos -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yVideoDemo">Demostración de video con subtítulos</h4>
+              <div class="video-demo">
+                <video id="demoVideo" width="100%" controls crossorigin="anonymous">
+                  <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                  <track id="subtitles-track" label="Español" kind="subtitles" srclang="es" src="/subtitles-es.vtt" default>
+                  <track label="English" kind="subtitles" srclang="en" src="/subtitles-en.vtt">
+                  Tu navegador no soporta el elemento de video.
+                </video>
+                <div class="video-controls">
+                  <button id="playVideo" data-i18n="a11yVideoPlay">▶ Reproducir</button>
+                  <button id="stopVideo" data-i18n="a11yVideoStop">⏹ Detener</button>
+                  <button id="toggleSubtitles" data-i18n="a11yVideoSubtitles">📝 Subtítulos On/Off</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transcripción -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yTranscription">Transcripción de audio en tiempo real</h4>
+              <div class="transcription-controls">
+                <button id="startListening" data-i18n="a11yStartListening">🎤 Iniciar escucha</button>
+                <button id="stopListening" data-i18n="a11yStopListening" style="display:none;">⏹ Detener</button>
+              </div>
+              <div id="transcriptionOutput" class="transcription-output" data-i18n-placeholder="a11yTranscriptionPlaceholder">
+                La transcripción aparecerá aquí...
+              </div>
+            </div>
+
+            <!-- Intérprete de Señas -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11ySignLanguage">Intérprete de lengua de señas</h4>
+              <div class="sign-avatar">
+                <div id="signAvatar" class="avatar-display">
+                  <span data-i18n="a11yAvatarReady">Avatar listo para interpretar</span>
+                </div>
+                <div class="sign-controls">
+                  <button class="interpret-btn" data-phrase="welcome" data-i18n="a11yInterpretWelcome">Interpretar "Bienvenido"</button>
+                  <button class="interpret-btn" data-phrase="route" data-i18n="a11yInterpretRoute">Interpretar "Planificar ruta"</button>
+                  <button class="interpret-btn" data-phrase="help" data-i18n="a11yInterpretHelp">Interpretar "Ayuda"</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Control de Audio -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yAudioControl">Control de audio global</h4>
+              <div class="audio-controls">
+                <button id="pauseAllAudio" data-i18n="a11yPauseAll">⏸ Pausar todo el audio</button>
+                <button id="stopAllAudio" data-i18n="a11yStopAll">⏹ Detener todo el audio</button>
+              </div>
+              <div id="audioStatus" class="muted" data-i18n="a11yAudioStatus">Estado: Sin audio activo</div>
+            </div>
+          </div>
+
+          <!-- Accesibilidad Visual -->
+          <div style="margin-top:24px;">
+            <h3 style="font-size:16px;margin-bottom:12px;" data-i18n="a11yVisualTitle">Accesibilidad Visual</h3>
+            
+            <!-- Alto Contraste -->
+            <div class="a11y-section">
+              <h4 data-i18n="a11yThemeControl">Tema y contraste</h4>
+              <label class="a11y-toggle">
+                <input type="checkbox" id="highContrastToggle">
+                <span data-i18n="a11yHighContrast">Alto contraste</span>
+              </label>
+              <span class="muted" data-i18n="a11yHighContrastDesc">Mejora la legibilidad con colores de alto contraste</span>
+            </div>
+
+            <!-- Tamaño de Texto -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yTextSize">Tamaño del texto</h4>
+              <div class="size-controls">
+                <button id="decreaseText" data-i18n="a11yDecrease">- Reducir</button>
+                <span id="textSizeDisplay">100%</span>
+                <button id="increaseText" data-i18n="a11yIncrease">+ Aumentar</button>
+                <button id="resetText" data-i18n="a11yReset">↻ Restablecer</button>
+              </div>
+            </div>
+
+            <!-- Fuente -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yFontType">Tipo de fuente</h4>
+              <select id="fontSelect">
+                <option value="default" data-i18n="a11yFontDefault">Predeterminada</option>
+                <option value="Arial">Arial</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Tahoma">Tahoma</option>
+                <option value="Comic Sans MS">Comic Sans MS</option>
+                <option value="OpenDyslexic">OpenDyslexic</option>
+              </select>
+            </div>
+
+            <!-- Colores Personalizados -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yCustomColors">Colores personalizados</h4>
+              <div class="color-controls">
+                <label>
+                  <span data-i18n="a11yTextColor">Color de texto:</span>
+                  <input type="color" id="textColorPicker" value="#000000">
+                </label>
+                <label>
+                  <span data-i18n="a11yBgColor">Color de fondo:</span>
+                  <input type="color" id="bgColorPicker" value="#ffffff">
+                </label>
+                <button id="resetColors" data-i18n="a11yResetColors">Restablecer colores</button>
+              </div>
+            </div>
+
+            <!-- Narrador -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yNarrator">Narrador integrado (Texto a voz)</h4>
+              <label class="a11y-toggle">
+                <input type="checkbox" id="narratorToggle">
+                <span data-i18n="a11yEnableNarrator">Activar narrador automático</span>
+              </label>
+              <span class="muted" data-i18n="a11yNarratorDesc">Lee automáticamente el texto al pasar el cursor</span>
+              <div style="margin-top:8px;">
+                <label>
+                  <span data-i18n="a11yVoiceSpeed">Velocidad de voz:</span>
+                  <input type="range" id="voiceSpeed" min="0.5" max="2" step="0.1" value="1">
+                  <span id="voiceSpeedDisplay">1x</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Resaltado de Enlaces -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yLinkHighlight">Resaltado de enlaces e interactivos</h4>
+              <label class="a11y-toggle">
+                <input type="checkbox" id="underlineLinksToggle">
+                <span data-i18n="a11yUnderlineLinks">Subrayar todos los enlaces</span>
+              </label>
+              <span class="muted" data-i18n="a11yUnderlineDesc">Hace más visible qué texto es clickeable</span>
+            </div>
+
+            <!-- Enfoque Mejorado -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yEnhancedFocus">Enfoque mejorado para teclado</h4>
+              <label class="a11y-toggle">
+                <input type="checkbox" id="enhancedFocusToggle">
+                <span data-i18n="a11yEnableFocus">Activar indicador de enfoque visible</span>
+              </label>
+              <span class="muted" data-i18n="a11yFocusDesc">Resalta claramente el elemento seleccionado con el teclado</span>
+            </div>
+
+            <!-- Espaciado -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11ySpacing">Espaciado entre letras y líneas</h4>
+              <div style="margin-bottom:8px;">
+                <label>
+                  <span data-i18n="a11yLetterSpacing">Espaciado de letras:</span>
+                  <input type="range" id="letterSpacing" min="0" max="5" step="0.5" value="0">
+                  <span id="letterSpacingDisplay">Normal</span>
+                </label>
+              </div>
+              <div style="margin-bottom:8px;">
+                <label>
+                  <span data-i18n="a11yLineHeight">Altura de línea:</span>
+                  <input type="range" id="lineHeight" min="1" max="2.5" step="0.1" value="1.5">
+                  <span id="lineHeightDisplay">1.5</span>
+                </label>
+              </div>
+              <button id="resetSpacing" data-i18n="a11yResetSpacing">Restablecer espaciado</button>
+            </div>
+          </div>
+
+          <!-- Accesibilidad Motriz -->
+          <div style="margin-top:24px;">
+            <h3 style="font-size:16px;margin-bottom:12px;" data-i18n="a11yMotorTitle">Accesibilidad Motriz</h3>
+            
+            <!-- Navegación por Teclado -->
+            <div class="a11y-section">
+              <h4 data-i18n="a11yKeyboardNav">Navegación por teclado</h4>
+              <div class="keyboard-help">
+                <div class="keyboard-shortcut">
+                  <kbd>Tab</kbd>
+                  <span data-i18n="a11yTabDesc">Navegar entre elementos</span>
+                </div>
+                <div class="keyboard-shortcut">
+                  <kbd>Shift</kbd> + <kbd>Tab</kbd>
+                  <span data-i18n="a11yShiftTabDesc">Navegar hacia atrás</span>
+                </div>
+                <div class="keyboard-shortcut">
+                  <kbd>Enter</kbd>
+                  <span data-i18n="a11yEnterDesc">Activar elemento</span>
+                </div>
+                <div class="keyboard-shortcut">
+                  <kbd>Esc</kbd>
+                  <span data-i18n="a11yEscDesc">Cerrar/Cancelar</span>
+                </div>
+                <div class="keyboard-shortcut">
+                  <kbd>Space</kbd>
+                  <span data-i18n="a11ySpaceDesc">Activar botón/checkbox</span>
+                </div>
+              </div>
+              <button id="showKeyboardHints" data-i18n="a11yShowKeyboardHints">Mostrar ayuda de navegación</button>
+            </div>
+
+            <!-- Botones Grandes -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yLargeButtons">Botones grandes</h4>
+              <label class="a11y-toggle">
+                <input type="checkbox" id="largeButtonsToggle">
+                <span data-i18n="a11yEnableLargeButtons">Activar botones grandes</span>
+              </label>
+              <span class="muted" data-i18n="a11yLargeButtonsDesc">Aumenta el tamaño de todos los botones para facilitar el clic</span>
+              <div style="margin-top:8px;">
+                <label>
+                  <span data-i18n="a11yButtonSize">Tamaño de botones:</span>
+                  <input type="range" id="buttonSize" min="1" max="2" step="0.1" value="1" disabled>
+                  <span id="buttonSizeDisplay">100%</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Atajos de Teclado -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yKeyboardShortcuts">Atajos de teclado personalizados</h4>
+              <div class="keyboard-shortcuts-list">
+                <div class="keyboard-shortcut">
+                  <kbd>Alt</kbd> + <kbd>1</kbd>
+                  <span data-i18n="a11yShortcutDashboard">Ir al panel:</span>
+                </div>
+                <div class="keyboard-shortcut">
+                  <kbd>Alt</kbd> + <kbd>2</kbd>
+                  <span data-i18n="a11yShortcutPredict">Planificador de rutas:</span>
+                </div>
+                <div class="keyboard-shortcut">
+                  <kbd>Alt</kbd> + <kbd>3</kbd>
+                  <span data-i18n="a11yShortcutChat">Chat:</span>
+                </div>
+                <div class="keyboard-shortcut">
+                  <kbd>Alt</kbd> + <kbd>4</kbd>
+                  <span data-i18n="a11yShortcutMap">Mapa:</span>
+                </div>
+                <div class="keyboard-shortcut">
+                  <kbd>Alt</kbd> + <kbd>A</kbd>
+                  <span data-i18n="a11yShortcutAccessibility">Accesibilidad:</span>
+                </div>
+                <div class="keyboard-shortcut">
+                  <kbd>Alt</kbd> + <kbd>H</kbd>
+                  <span data-i18n="a11yShortcutHelp">Mostrar ayuda:</span>
+                </div>
+              </div>
+              <label class="a11y-toggle" style="margin-top:8px;">
+                <input type="checkbox" id="keyboardShortcutsToggle" checked>
+                <span data-i18n="a11yEnableShortcuts">Activar atajos de teclado</span>
+              </label>
+            </div>
+
+            <!-- Control por Voz -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yVoiceControl">Control por voz / Dictado</h4>
+              <label class="a11y-toggle">
+                <input type="checkbox" id="voiceControlToggle">
+                <span data-i18n="a11yEnableVoiceControl">Activar control por voz</span>
+              </label>
+              <span class="muted" data-i18n="a11yVoiceControlDesc">Di comandos para navegar por la aplicación</span>
+              <div id="voiceStatus" class="voice-status" data-i18n="a11yVoiceStatusOff">Control por voz: Desactivado</div>
+              <div class="voice-commands" style="margin-top:8px;">
+                <strong data-i18n="a11yVoiceCommands">Comandos disponibles:</strong>
+                <ul class="voice-commands-list">
+                  <li>"ir al panel" / "go to dashboard"</li>
+                  <li>"planificar ruta" / "plan route"</li>
+                  <li>"abrir chat" / "open chat"</li>
+                  <li>"ver mapa" / "show map"</li>
+                  <li>"aumentar texto" / "increase text"</li>
+                  <li>"reducir texto" / "decrease text"</li>
+                  <li>"activar contraste" / "enable contrast"</li>
+                  <li>"desactivar contraste" / "disable contrast"</li>
+                  <li>"botones grandes" / "large buttons"</li>
+                  <li>"ayuda" / "help"</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Control de Scroll Automático -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yAutoScrollBlock">Control de scroll automático</h4>
+              <label class="a11y-toggle">
+                <input type="checkbox" id="blockAutoScrollToggle">
+                <span data-i18n="a11yBlockAutoScroll">Bloquear auto-scroll</span>
+              </label>
+              <label class="a11y-toggle" style="margin-top:8px;">
+                <input type="checkbox" id="blockAutoPlayToggle">
+                <span data-i18n="a11yBlockAutoPlay">Bloquear auto-play de medios</span>
+              </label>
+              <label class="a11y-toggle" style="margin-top:8px;">
+                <input type="checkbox" id="reduceMotionToggle">
+                <span data-i18n="a11yReduceMotion">Reducir animaciones</span>
+              </label>
+            </div>
+
+            <!-- Zona de Clic Extendida -->
+            <div class="a11y-section" style="margin-top:16px;">
+              <h4 data-i18n="a11yClickArea">Zona de clic extendida</h4>
+              <label class="a11y-toggle">
+                <input type="checkbox" id="extendedClickAreaToggle">
+                <span data-i18n="a11yEnableExtendedClick">Activar zonas de clic más grandes</span>
+              </label>
+              <span class="muted" data-i18n="a11yExtendedClickDesc">Facilita hacer clic en elementos pequeños</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón flotante de accesibilidad -->
+    <button id="a11yFloatingButton" class="a11y-floating-btn" 
+            aria-label="Abrir panel de accesibilidad" 
+            title="Accesibilidad">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="4" r="2" />
+        <path d="M19 8h-7l-7 0" />
+        <path d="M12 10v10" />
+        <path d="M8 20l4-6 4 6" />
+      </svg>
+      <span class="a11y-floating-label" data-i18n="a11yFloatingLabel">Accesibilidad</span>
+    </button>
+
+    <script src="/layout.js"></script>
+    <script src="/app.js"></script>
+    <script src="/accessibility-auditory.js"></script>
+    <script src="/accessibility-visual.js"></script>
+    <script src="/accessibility-motor.js"></script>
+  </body>
+</html>
